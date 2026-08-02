@@ -685,18 +685,23 @@ Turn the page whenever you're ready."></p>
   </div>
 
   <!-- music -->
-  <button class="music-btn" id="musicBtn" aria-label="Play music">
-    <svg viewBox="0 0 20 14" fill="none">
-      <rect class="bar" x="1" y="4" width="3" height="6" rx="1" fill="currentColor"/>
-      <rect class="bar" x="8.5" y="1" width="3" height="12" rx="1" fill="currentColor"/>
-      <rect class="bar" x="16" y="6" width="3" height="4" rx="1" fill="currentColor"/>
-    </svg>
-  </button>
-  <audio
-    id="bgMusic"
-      src="/HAPPY%20BIRTHDAY%20TO%20YOU%20_%20PIANO%20INSTRUMENTAL%20_%20BEST%20HAPPY%20BITHDAY%20MUSIC%202021.mp3"  loop
-        preload="auto">
-      </audio>
+const audio = document.getElementById("bgMusic");
+const musicBtn = document.getElementById("musicBtn");
+
+musicBtn.addEventListener("click", async () => {
+    try {
+        if (audio.paused) {
+            await audio.play();
+            console.log("Playing!");
+        } else {
+            audio.pause();
+            console.log("Paused!");
+        }
+    } catch (err) {
+        console.error(err);
+        alert(err.name + "\n" + err.message);
+    }
+});
 
   <canvas id="confettiCanvas"></canvas>
   <div class="toast" id="toast"></div>
