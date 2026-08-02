@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Happy Birthday — A Little Card For You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Caveat:wght@500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+
+<style>
+/* =========================================================
+   BIRTHDAY DIARY — design tokens
+   Palette: candlelight cream paper, faded rose, burgundy ink,
+   muted antique gold, soft sage (pressed-leaf) accent.
+   ========================================================= */
+:root{
+  --paper:        #f8efdf;
+  --paper-2:      #f2e6cf;
+  --paper-edge:   #e6d4ae;
+  --ink:          #4a2b28;
+  --ink-soft:     #7a5750;
+  --rose:         #c98a86;
+  --rose-deep:    #a4514f;
+  --gold:         #b8912f;
+  --gold-soft:    #d8b768;
+  --sage:         #7c8a5a;
+  --shadow:       rgba(60, 30, 24, 0.35);
+
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-serif:   'Cormorant Garamond', Georgia, serif;
+  --font-script:  'Caveat', cursive;
+  --font-type:    'Special Elite', 'Courier New', monospace;
+
+  --page-w: min(430px, 100vw);
+  --page-h: min(860px, 100dvh);
+}
+
+*{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+html,body{ height:100%; margin:0; }
+
+body{
+  min-height:100dvh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    radial-gradient(120% 90% at 50% -10%, #3a2620 0%, #24140f 55%, #180b08 100%);
+  font-family: var(--font-serif);
+  color: var(--ink);
+  overflow:hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* subtle floating dust / warmth on the outer backdrop */
+body::before{
+  content:"";
+  position:fixed; inset:0;
+  background:
+    radial-gradient(2px 2px at 20% 30%, rgba(216,183,104,.35), transparent 60%),
+    radial-gradient(2px 2px at 80% 20%, rgba(216,183,104,.25), transparent 60%),
+    radial-gradient(2px 2px at 60% 70%, rgba(216,183,104,.3), transparent 60%),
+    radial-gradient(2px 2px at 30% 85%, rgba(216,183,104,.2), transparent 60%);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* =========================================================
+   PHONE / BOOK FRAME
+   ========================================================= */
+.phone-frame{
+  position:relative;
+  width: var(--page-w);
+  height: var(--page-h);
+  max-height: 100dvh;
+  border-radius: 34px;
+  overflow:hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(216,183,104,.15);
+  background: var(--paper);
+  z-index:1;
+}
+
+.diary{
+  position:relative;
+  width:100%;
+  height:100%;
+  perspective: 2400px;
+}
+
+/* =========================================================
+   PAGE (leaf)
+   ========================================================= */
+.page{
+  position:absolute;
+  inset:0;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  transition: transform .95s cubic-bezier(.45,.02,.2,1), box-shadow .95s;
+  background:
+    linear-gradient(90deg, rgba(74,43,40,.08) 0%, transparent 3%),
+    repeating-linear-gradient(0deg, rgba(74,43,40,.025) 0px, rgba(74,43,40,.025) 1px, transparent 1px, transparent 26px),
+    radial-gradient(140% 100% at 0% 0%, var(--paper) 0%, var(--paper-2) 100%);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.page.flipped{
+  transform: rotateY(-172deg);
+  box-shadow: -30px 0 60px rgba(0,0,0,.35);
+}
+/* curl highlight along the spine while turning */
+.page::after{
+  content:"";
+  position:absolute; inset:0;
+  background: linear-gradient(90deg, rgba(0,0,0,.16) 0%, transparent 6%);
+  pointer-events:none;
+}
+.page .page-inner{
+  position:relative;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  padding: 30px 26px 26px;
+  overflow-y:auto;
+  scrollbar-width:none;
+}
+.page .page-inner::-webkit-scrollbar{ display:none; }
+
+.page-eyebrow{
+  font-family: var(--font-type);
+  font-size: 11px;
+  letter-spacing: .18em;
+  text-transform:uppercase;
+  color: var(--rose-deep);
+  margin: 0 0 6px;
+}
+.page-title{
+  font-family: var(--font-display);
+  font-weight:700;
+  font-size: clamp(24px, 7vw, 30px);
+  color: var(--ink);
+  margin: 0 0 14px;
+  line-height:1.15;
+}
+
+/* =========================================================
+   COVER PAGE
+   ========================================================= */
+.cover .page-inner{
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding: 40px 30px;
+  background:
+    radial-gradient(90% 70% at 50% 20%, rgba(216,183,104,.12), transparent 60%),
+    radial-gradient(140% 100% at 0% 0%, var(--paper) 0%, var(--paper-2) 100%);
+}
+.cover-frame{
+  border: 1.5px solid rgba(184,145,47,.55);
+  padding: 34px 22px;
+  border-radius: 4px;
+  position:relative;
+}
+.cover-frame::before,
+.cover-frame::after{
+  content:"";
+  position:absolute; width:14px; height:14px;
+  border: 1.5px solid var(--gold);
+}
+.cover-frame::before{ top:-1.5px; left:-1.5px; border-right:none; border-bottom:none; }
+.cover-frame::after{ bottom:-1.5px; right:-1.5px; border-left:none; border-top:none; }
+
+.cover-eyebrow{
+  font-family: var(--font-type);
+  font-size: 12px;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--rose-deep);
+  margin-bottom: 18px;
+}
+.cover-title{
+  font-family: var(--font-display);
+  font-style:italic;
+  font-weight:700;
+  font-size: clamp(34px, 11vw, 46px);
+  line-height:1.05;
+  color: var(--ink);
+  margin: 0 0 10px;
+}
+.cover-sub{
+  font-family: var(--font-script);
+  font-size: clamp(20px, 6vw, 24px);
+  color: var(--ink-soft);
+  margin: 0 0 26px;
+}
+
+.seal-btn{
+  width:78px; height:78px;
+  border-radius:50%;
+  border:none;
+  cursor:pointer;
+  background: radial-gradient(circle at 35% 30%, var(--rose) 0%, var(--rose-deep) 60%, #7c332f 100%);
+  box-shadow: 0 8px 18px rgba(124,51,47,.45), inset 0 2px 4px rgba(255,255,255,.25), inset 0 -4px 8px rgba(0,0,0,.25);
+  display:flex; align-items:center; justify-content:center;
+  color:#fbe9d9; margin: 6px auto 0;
+  transition: transform .25s ease;
+  animation: sealPulse 2.6s ease-in-out infinite;
+}
+.seal-btn svg{ width:30px; height:30px; }
+.seal-btn:active{ transform: scale(.92); }
+@keyframes sealPulse{
+  0%,100%{ box-shadow: 0 8px 18px rgba(124,51,47,.45), inset 0 2px 4px rgba(255,255,255,.25), inset 0 -4px 8px rgba(0,0,0,.25); }
+  50%{ box-shadow: 0 10px 26px rgba(124,51,47,.65), inset 0 2px 4px rgba(255,255,255,.3), inset 0 -4px 8px rgba(0,0,0,.25); }
+}
+.seal-caption{
+  margin-top:14px;
+  font-family: var(--font-type);
+  font-size: 11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color: var(--ink-soft);
+}
+
+/* floating balloons on cover */
+.cover-deco{ position:absolute; inset:0; pointer-events:none; }
+.cover-deco svg{ position:absolute; opacity:.9; filter: drop-shadow(0 6px 10px rgba(0,0,0,.15)); }
+.b1{ top:6%; left:8%; width:34px; animation: floaty 6s ease-in-out infinite; }
+.b2{ top:12%; right:10%; width:26px; animation: floaty 5s ease-in-out infinite .8s; }
+.b3{ bottom:10%; left:12%; width:22px; animation: floaty 7s ease-in-out infinite 1.4s; }
+@keyframes floaty{ 0%,100%{ transform: translateY(0) rotate(-3deg);} 50%{ transform: translateY(-12px) rotate(3deg);} }
+
+/* =========================================================
+   TYPEWRITER TEXT
+   ========================================================= */
+.typewriter{
+  font-family: var(--font-type);
+  font-size: 15.5px;
+  line-height:1.9;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+.typewriter .cursor{
+  display:inline-block;
+  width:2px; height:1em; background:var(--ink);
+  margin-left:2px; vertical-align:-2px;
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink{ 50%{ opacity:0; } }
+
+.script-line{
+  font-family: var(--font-script);
+  font-size: 22px;
+  color: var(--rose-deep);
+}
+
+/* =========================================================
+   POLAROID GALLERY
+   ========================================================= */
+.gallery{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 14px;
+  margin-top: 6px;
+}
+.polaroid{
+  background:#fffdf8;
+  padding: 10px 10px 26px;
+  box-shadow: 0 10px 18px rgba(0,0,0,.22), 0 2px 4px rgba(0,0,0,.12);
+  position:relative;
+}
+.polaroid:nth-child(odd){ transform: rotate(-4deg); }
+.polaroid:nth-child(even){ transform: rotate(3deg); }
+.polaroid-photo{
+  width:100%;
+  aspect-ratio: 1/1;
+  background: linear-gradient(135deg, var(--rose) 0%, var(--gold-soft) 100%);
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden;
+}
+.polaroid-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+.polaroid-photo svg{ width:34%; opacity:.85; }
+.polaroid-cap{
+  font-family: var(--font-script);
+  font-size: 16px;
+  text-align:center;
+  color: var(--ink-soft);
+  margin-top:8px;
+}
+.tape{
+  position:absolute; top:-10px; left:50%;
+  width:52px; height:20px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: repeating-linear-gradient(45deg, rgba(184,145,47,.35), rgba(184,145,47,.35) 4px, rgba(184,145,47,.2) 4px, rgba(184,145,47,.2) 8px);
+  opacity:.85;
+  box-shadow: 0 2px 3px rgba(0,0,0,.15);
+}
+
+/* =========================================================
+   LETTER PAGE
+   ========================================================= */
+.letter-text{
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height:1.85;
+  color: var(--ink);
+}
+.letter-sign{
+  margin-top: 18px;
+  font-family: var(--font-script);
+  font-size: 26px;
+  color: var(--rose-deep);
+  text-align:right;
+}
+.pressed-flower{
+  position:absolute;
+  width:64px; opacity:.9;
+}
+
+/* =========================================================
+   LIST PAGES (little things / wishes)
+   ========================================================= */
+.note-list{
+  list-style:none; margin:0; padding:0;
+  display:flex; flex-direction:column; gap:14px;
+}
+.note-list li{
+  display:flex; align-items:flex-start; gap:10px;
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  line-height:1.5;
+  color: var(--ink);
+  border-bottom: 1px dashed var(--paper-edge);
+  padding-bottom: 12px;
+}
+.note-mark{
+  flex:none;
+  font-family: var(--font-display);
+  font-style:italic;
+  color: var(--gold);
+  font-size:18px;
+  min-width:20px;
+}
+
+/* =========================================================
+   FINALE PAGE
+   ========================================================= */
+.finale .page-inner{ align-items:center; text-align:center; justify-content:flex-start; padding-top:26px; }
+.cake-wrap{ position:relative; margin: 10px auto 4px; width:180px; }
+.candle-flame{ transform-origin:center bottom; transition: opacity .4s ease, transform .4s ease; cursor:pointer; }
+.candle-flame.blown{ opacity:0; transform: scale(.2) translateY(6px); }
+.finale-msg{
+  font-family: var(--font-script);
+  font-size: 24px;
+  color: var(--rose-deep);
+  margin-top: 14px;
+  min-height: 34px;
+}
+.finale-hint{
+  font-family: var(--font-type);
+  font-size:11.5px;
+  letter-spacing:.08em;
+  color: var(--ink-soft);
+  margin-top:4px;
+}
+.restart-btn{
+  margin-top:22px;
+  border:1px solid var(--gold);
+  background:transparent;
+  color:var(--rose-deep);
+  font-family: var(--font-type);
+  font-size:11.5px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  padding:11px 22px;
+  border-radius:999px;
+  cursor:pointer;
+  transition: background .25s ease, color .25s ease;
+}
+.restart-btn:active{ background: var(--gold); color:#fff; }
+
+/* =========================================================
+   NAV CONTROLS
+   ========================================================= */
+.nav-controls{
+  position:absolute;
+  left:0; right:0; bottom:0;
+  height:64px;
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 0 14px;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: linear-gradient(0deg, rgba(74,43,40,.14) 0%, transparent 100%);
+  z-index:50;
+  pointer-events:none;
+}
+.nav-btn{
+  pointer-events:auto;
+  width:42px; height:42px;
+  border-radius:50%;
+  border:1px solid rgba(184,145,47,.5);
+  background: rgba(248,239,223,.92);
+  color: var(--rose-deep);
+  font-size:20px;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,.18);
+  transition: opacity .2s ease, transform .15s ease;
+}
+.nav-btn:active{ transform: scale(.9); }
+.nav-btn:disabled{ opacity:.25; pointer-events:none; }
+
+.progress-dots{
+  pointer-events:auto;
+  display:flex; gap:6px;
+  padding: 6px 12px;
+  background: rgba(248,239,223,.85);
+  border-radius:999px;
+  box-shadow: 0 4px 10px rgba(0,0,0,.12);
+}
+.dot{ width:6px; height:6px; border-radius:50%; background: var(--paper-edge); transition: background .3s ease, transform .3s ease; }
+.dot.active{ background: var(--rose-deep); transform: scale(1.35); }
+
+/* =========================================================
+   MUSIC BUTTON
+   ========================================================= */
+.music-btn{
+  position:absolute; top:16px; right:16px;
+  width:38px; height:38px; border-radius:50%;
+  border:1px solid rgba(184,145,47,.5);
+  background: rgba(248,239,223,.9);
+  color: var(--rose-deep);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; z-index:60;
+  box-shadow: 0 4px 10px rgba(0,0,0,.15);
+}
+.music-btn svg{ width:17px; height:17px; }
+.music-btn.playing svg .bar{ animation: eq 0.9s ease-in-out infinite; }
+.music-btn .bar:nth-child(2){ animation-delay:.15s; }
+.music-btn .bar:nth-child(3){ animation-delay:.3s; }
+@keyframes eq{ 0%,100%{ transform:scaleY(.4);} 50%{ transform:scaleY(1);} }
+
+/* =========================================================
+   INSTRUCTIONS OVERLAY
+   ========================================================= */
+.instructions-overlay{
+  position:absolute; inset:0;
+  z-index:200;
+  background: rgba(24,11,8,.72);
+  display:flex; align-items:center; justify-content:center;
+  padding: 30px;
+  transition: opacity .4s ease;
+}
+.instructions-card{
+  background: var(--paper);
+  border-radius:18px;
+  padding: 26px 22px;
+  max-width:320px;
+  text-align:center;
+  box-shadow: 0 20px 50px rgba(0,0,0,.5);
+}
+.instructions-card h3{
+  font-family: var(--font-display);
+  font-size:20px; margin:0 0 12px; color:var(--ink);
+}
+.instructions-row{
+  display:flex; align-items:center; gap:12px;
+  text-align:left; margin:12px 0;
+  font-family: var(--font-serif); font-size:14.5px; color:var(--ink-soft);
+}
+.instructions-row .ico{ flex:none; width:30px; height:30px; border-radius:50%; background:rgba(184,145,47,.15); display:flex; align-items:center; justify-content:center; color:var(--rose-deep); }
+.instructions-card button{
+  margin-top:10px;
+  width:100%;
+  border:none; border-radius:999px;
+  background: var(--rose-deep);
+  color:#fbe9d9;
+  font-family: var(--font-type);
+  font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+  padding:12px 0;
+  cursor:pointer;
+}
+
+.toast{
+  position:absolute; left:50%; bottom:78px;
+  transform: translateX(-50%) translateY(10px);
+  background: rgba(74,43,40,.94);
+  color:#f8efdf;
+  font-family: var(--font-serif);
+  font-size:13.5px;
+  padding:10px 16px;
+  border-radius:999px;
+  opacity:0;
+  transition: opacity .3s ease, transform .3s ease;
+  z-index:150;
+  pointer-events:none;
+  white-space:nowrap;
+  max-width:80%;
+  text-overflow:ellipsis;
+  overflow:hidden;
+}
+.toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+
+#confettiCanvas{
+  position:absolute; inset:0;
+  z-index:120;
+  pointer-events:none;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:.001ms !important; transition-duration:.2s !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="phone-frame" id="phoneFrame">
+  <div class="diary" id="diary">
+
+    <!-- ============ PAGE 0 — COVER ============ -->
+    <div class="page cover" data-index="0">
+      <div class="page-inner">
+        <div class="cover-deco">
+          <svg class="b1" viewBox="0 0 24 34"><ellipse cx="12" cy="12" rx="11" ry="13" fill="#c98a86"/><path d="M12 25 L12 34" stroke="#a4514f" stroke-width="1"/></svg>
+          <svg class="b2" viewBox="0 0 24 34"><ellipse cx="12" cy="12" rx="11" ry="13" fill="#d8b768"/><path d="M12 25 L12 34" stroke="#b8912f" stroke-width="1"/></svg>
+          <svg class="b3" viewBox="0 0 24 34"><ellipse cx="12" cy="12" rx="11" ry="13" fill="#7c8a5a"/><path d="M12 25 L12 34" stroke="#5f6c42" stroke-width="1"/></svg>
+        </div>
+        <div class="cover-frame">
+          <div class="cover-eyebrow">A little card, just for you</div>
+          <h1 class="cover-title">Happy<br>Birthday</h1>
+          <p class="cover-sub">— open me gently —</p>
+          <button class="seal-btn" id="sealBtn" aria-label="Open the diary">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 21s-7.5-4.6-10-9.3C.6 8 2.3 4.5 6 4.1c2-.2 3.7.9 6 3.4 2.3-2.5 4-3.6 6-3.4 3.7.4 5.4 3.9 4 7.6C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>
+          </button>
+          <div class="seal-caption">tap the seal to open</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PAGE 1 — WELCOME ============ -->
+    <div class="page" data-index="1">
+      <div class="page-inner">
+        <div class="page-eyebrow">Page One</div>
+        <h2 class="page-title">Dear Amma,</h2>
+        <p class="typewriter" id="tw1" data-text="Happy Birthday!!!!
+Many many happy returns of the day❤️
+
+Turn the page whenever you're ready."></p>
+      </div>
+    </div>
+
+ <!-- ============ PAGE 2 — GALLERY ============ -->
+    <div class="page" data-index="2">
+      <div class="page-inner">
+        <div class="page-eyebrow">Page Two</div>
+        <h2 class="page-title">A Few Favorites</h2>
+        <div class="gallery">
+          <div class="polaroid"><div class="tape"></div>
+            <div class="polaroid-photo">
+              <img src="image_11.png" >
+            </div>
+            <div class="polaroid-cap"></div>
+          </div>
+          <div class="polaroid"><div class="tape"></div>
+            <div class="polaroid-photo">
+              <img src="image_8.jpg" >
+            </div>
+            <div class="polaroid-cap"></div>
+          </div>
+          <div class="polaroid"><div class="tape"></div>
+            <div class="polaroid-photo">
+              <img src="image_12.jpg">
+            </div>
+            <div class="polaroid-cap"></div>
+          </div>
+          <div class="polaroid"><div class="tape"></div>
+            <div class="polaroid-photo">
+              <img src="image_9.jpg">
+            </div>
+            <div class="polaroid-cap"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PAGE 3 — GALLERY (same as Page 2) ============ -->
+    <div class="page" data-index="3">
+      <div class="page-inner">
+        <div class="page-eyebrow">Page Three</div>
+        <h2 class="page-title">A Few Favorites</h2>
+        <div class="gallery">
+          <div class="polaroid"><div class="tape"></div>
+            <div class="polaroid-photo">
+              <img src="image_2.jpg">
+            </div>
+            <div class="polaroid-cap"></div>
+          </div>
+          <div class="polaroid"><div class="tape"></div>
+            <div class="polaroid-photo">
+              <img src="image_4.jpg">
+            </div>
+            <div class="polaroid-cap"></div>
+          </div>
+          <div class="polaroid"><div class="tape"></div>
+            <div class="polaroid-photo">
+              <img src="image_6.jpg">
+            </div>
+            <div class="polaroid-cap"></div>
+          </div>
+          <div class="polaroid"><div class="tape"></div>
+            <div class="polaroid-photo">
+              <img src="image_3.jpg">
+            </div>
+            <div class="polaroid-cap"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ============ PAGE 4 — GALLERY (same as Page 2) ============ -->
+    <div class="page" data-index="4">
+      <div class="page-inner">
+        <div class="page-eyebrow">Page Four</div>
+        <h2 class="page-title">A Few Favorites</h2>
+        <div class="gallery">
+          <div class="polaroid"><div class="tape"></div>
+            <div class="polaroid-photo">
+              <img src="image_10.png">
+            </div>
+            <div class="polaroid-cap"></div>
+          </div>
+          <div class="polaroid"><div class="tape"></div>
+            <div class="polaroid-photo">
+              <img src="image_7.jpg">
+            </div>
+            <div class="polaroid-cap"></div>
+          </div>
+          <div class="polaroid"><div class="tape"></div>
+            <div class="polaroid-photo">
+              <img src="image_5.jpg">
+            </div>
+            <div class="polaroid-cap"></div>
+          </div>
+          <div class="polaroid"><div class="tape"></div>
+            <div class="polaroid-photo">
+              <img src="image_1.jpg">
+            </div>
+            <div class="polaroid-cap"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PAGE 5 — FINALE ============ -->
+    <div class="page finale" data-index="5">
+      <div class="page-inner">
+        <div class="page-eyebrow">Last Page</div>
+        <h2 class="page-title">Make A Wish</h2>
+        <div class="cake-wrap">
+          <svg viewBox="0 0 180 150" width="180">
+            <rect x="30" y="90" width="120" height="45" rx="6" fill="#c98a86"/>
+            <rect x="30" y="90" width="120" height="10" fill="#fffdf8" opacity=".5"/>
+            <rect x="45" y="60" width="90" height="35" rx="6" fill="#e8c9a0"/>
+            <rect x="45" y="60" width="90" height="8" fill="#fffdf8" opacity=".6"/>
+            <rect x="85" y="30" width="10" height="30" fill="#d8b768"/>
+            <g class="candle-flame" id="flame">
+              <ellipse cx="90" cy="24" rx="6" ry="10" fill="#f2a33d"/>
+              <ellipse cx="90" cy="26" rx="3" ry="5" fill="#fff3c4"/>
+            </g>
+          </svg>
+        </div>
+        <div class="finale-hint" id="candleHint">tap the flame to blow out the candle</div>
+        <div class="finale-msg" id="finaleMsg"></div>
+        <button class="restart-btn" id="restartBtn">Read it again</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- nav -->
+  <div class="nav-controls">
+    <button class="nav-btn" id="prevBtn" aria-label="Previous page">‹</button>
+    <div class="progress-dots" id="dots"></div>
+    <button class="nav-btn" id="nextBtn" aria-label="Next page">›</button>
+  </div>
+
+  <!-- music -->
+  <button class="music-btn" id="musicBtn" aria-label="Play music">
+    <svg viewBox="0 0 20 14" fill="none">
+      <rect class="bar" x="1" y="4" width="3" height="6" rx="1" fill="currentColor"/>
+      <rect class="bar" x="8.5" y="1" width="3" height="12" rx="1" fill="currentColor"/>
+      <rect class="bar" x="16" y="6" width="3" height="4" rx="1" fill="currentColor"/>
+    </svg>
+  </button>
+  <audio
+    id="bgMusic"
+      src="/HAPPY%20BIRTHDAY%20TO%20YOU%20_%20PIANO%20INSTRUMENTAL%20_%20BEST%20HAPPY%20BITHDAY%20MUSIC%202021.mp3"  loop
+        preload="auto">
+      </audio>
+
+  <canvas id="confettiCanvas"></canvas>
+  <div class="toast" id="toast"></div>
+
+  <!-- instructions -->
+  <div class="instructions-overlay" id="instructionsOverlay">
+    <div class="instructions-card">
+      <h3>How to read this</h3>
+      <div class="instructions-row"><span class="ico">👆</span> Tap the seal to open the diary.</div>
+      <div class="instructions-row"><span class="ico">↔️</span> Swipe left / right, or use the ‹ › arrows, to turn pages.</div>
+      <div class="instructions-row"><span class="ico">♪</span> Tap the music note for a little background song.</div>
+      <button id="dismissInstructions">Got it</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var diary = document.getElementById('diary');
+  var pages = Array.prototype.slice.call(diary.querySelectorAll('.page'));
+  var total = pages.length;
+  var current = 0;
+
+  pages.forEach(function(p, i){ p.style.zIndex = total - i; });
+
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var dotsWrap = document.getElementById('dots');
+  var sealBtn = document.getElementById('sealBtn');
+  var restartBtn = document.getElementById('restartBtn');
+
+  // build progress dots
+  for (var i = 0; i < total; i++){
+    var d = document.createElement('div');
+    d.className = 'dot';
+    dotsWrap.appendChild(d);
+  }
+  var dots = Array.prototype.slice.call(dotsWrap.children);
+
+  function updateUI(){
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    dots.forEach(function(d, i){ d.classList.toggle('active', i === current); });
+  }
+
+  var typedOnce = {};
+  function typeWriter(el, speed){
+    if (!el) return;
+    var text = el.getAttribute('data-text') || '';
+    el.textContent = '';
+    var i = 0;
+    var cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    function tick(){
+      if (i < text.length){
+        el.textContent = text.slice(0, i + 1);
+        el.appendChild(cursor);
+        i++;
+        setTimeout(tick, speed || 24);
+      } else {
+        el.appendChild(cursor);
+      }
+    }
+    tick();
+  }
+
+  function onPageActive(index){
+    if (index === 1 && !typedOnce[1]){
+      typedOnce[1] = true;
+      typeWriter(document.getElementById('tw1'), 22);
+    }
+  }
+
+  function goNext(){
+    if (current >= total - 1) return;
+    pages[current].classList.add('flipped');
+    current++;
+    onPageActive(current);
+    updateUI();
+  }
+  function goPrev(){
+    if (current <= 0) return;
+    current--;
+    pages[current].classList.remove('flipped');
+    onPageActive(current);
+    updateUI();
+  }
+
+  prevBtn.addEventListener('click', goPrev);
+  nextBtn.addEventListener('click', goNext);
+  sealBtn.addEventListener('click', goNext);
+  restartBtn.addEventListener('click', function(){
+    for (var i = current - 1; i >= 0; i--){ pages[i].classList.remove('flipped'); }
+    current = 0;
+    updateUI();
+    document.getElementById('finaleMsg').textContent = '';
+    document.getElementById('flame').classList.remove('blown');
+    document.getElementById('candleHint').style.opacity = 1;
+  });
+
+  // swipe navigation
+  var touchStartX = 0, touchStartY = 0, touching = false;
+  diary.addEventListener('touchstart', function(e){
+    var t = e.changedTouches[0];
+    touchStartX = t.clientX; touchStartY = t.clientY; touching = true;
+  }, { passive:true });
+  diary.addEventListener('touchend', function(e){
+    if (!touching) return;
+    touching = false;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - touchStartX;
+    var dy = t.clientY - touchStartY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if (dx < 0) goNext(); else goPrev();
+    }
+  }, { passive:true });
+
+  // keyboard support (desktop)
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight') goNext();
+    if (e.key === 'ArrowLeft') goPrev();
+  });
+
+  updateUI();
+
+  // ---------- instructions overlay ----------
+  var overlay = document.getElementById('instructionsOverlay');
+  document.getElementById('dismissInstructions').addEventListener('click', function(){
+    overlay.style.opacity = '0';
+    setTimeout(function(){ overlay.style.display = 'none'; }, 400);
+  });
+
+  // ---------- toast ----------
+  var toastEl = document.getElementById('toast');
+  var toastTimer;
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
+  }
+
+  // ---------- music ----------
+  var audio = document.getElementById('bgMusic');
+  var musicBtn = document.getElementById('musicBtn');
+  var playing = false;
+  musicBtn.addEventListener('click', function(){
+    if (!audio.getAttribute('src')){
+      showToast('Add a song link in the code to play music here ♪');
+      return;
+    }
+    if (playing){
+      audio.pause();
+      playing = false;
+      musicBtn.classList.remove('playing');
+    } else {
+      audio.play().then(function(){
+        playing = true;
+        musicBtn.classList.add('playing');
+      }).catch(function(){
+        showToast('Tap once more to allow audio playback');
+      });
+    }
+  });
+
+  // ---------- candle / confetti finale ----------
+  var flame = document.getElementById('flame');
+  var finaleMsg = document.getElementById('finaleMsg');
+  var candleHint = document.getElementById('candleHint');
+  var blownOnce = false;
+
+  flame.addEventListener('click', function(){
+    if (blownOnce) return;
+    blownOnce = true;
+    flame.classList.add('blown');
+    candleHint.style.transition = 'opacity .4s ease';
+    candleHint.style.opacity = 0;
+    setTimeout(function(){
+      finaleMsg.textContent = 'Happy Birthday! 🎉 Wish granted.';
+      launchConfetti();
+      if (audio.getAttribute('src') && !playing){
+        audio.play().then(function(){ playing = true; musicBtn.classList.add('playing'); }).catch(function(){});
+      }
+    }, 350);
+  });
+
+  // ---------- lightweight custom confetti (no external deps) ----------
+  var canvas = document.getElementById('confettiCanvas');
+  var ctx = canvas.getContext('2d');
+  var confettiColors = ['#c98a86', '#d8b768', '#b8912f', '#7c8a5a', '#a4514f', '#f8efdf'];
+
+  function resizeCanvas(){
+    var rect = document.getElementById('phoneFrame').getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  function launchConfetti(){
+    resizeCanvas();
+    var particles = [];
+    var count = 90;
+    for (var i = 0; i < count; i++){
+      particles.push({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 40,
+        y: canvas.height * 0.35,
+        vx: (Math.random() - 0.5) * 8,
+        vy: -Math.random() * 9 - 4,
+        size: Math.random() * 6 + 4,
+        color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.3,
+        shape: Math.random() > 0.5 ? 'rect' : 'circle',
+        life: 0
+      });
+    }
+    var gravity = 0.22;
+    var frame = 0;
+    var maxFrames = 220;
+
+    function step(){
+      frame++;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(function(p){
+        p.vy += gravity;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        p.life++;
+        var alpha = frame > maxFrames - 50 ? Math.max(0, (maxFrames - frame) / 50) : 1;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        if (p.shape === 'rect'){
+          ctx.fillRect(-p.size/2, -p.size/3, p.size, p.size * 0.6);
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size/2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+      if (frame < maxFrames){
+        requestAnimationFrame(step);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+})();
+</script>
+</body>
+</html>
