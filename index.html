@@ -684,38 +684,22 @@ Turn the page whenever you're ready."></p>
     <button class="nav-btn" id="nextBtn" aria-label="Next page">›</button>
   </div>
 
-<!-- Music Button -->
-<button class="music-btn" id="musicBtn" aria-label="Play music">
-  <svg viewBox="0 0 20 14" fill="none">
-    <rect class="bar" x="1" y="4" width="3" height="6" rx="1" fill="currentColor"/>
-    <rect class="bar" x="8.5" y="1" width="3" height="12" rx="1" fill="currentColor"/>
-    <rect class="bar" x="16" y="6" width="3" height="4" rx="1" fill="currentColor"/>
-  </svg>
-</button>
-
-<!-- Background Music -->
-<audio id="bgMusic" preload="auto" loop>
-  <source src="./birthday.mp3" type="audio/mpeg">
-  Your browser does not support the audio element.
-</audio>
-
-<canvas id="confettiCanvas"></canvas>
-<div class="toast" id="toast"></div>
+  <!-- music -->
+  <button class="music-btn" id="musicBtn" aria-label="Play music">
+    <svg viewBox="0 0 20 14" fill="none">
+      <rect class="bar" x="1" y="4" width="3" height="6" rx="1" fill="currentColor"/>
+      <rect class="bar" x="8.5" y="1" width="3" height="12" rx="1" fill="currentColor"/>
+      <rect class="bar" x="16" y="6" width="3" height="4" rx="1" fill="currentColor"/>
+    </svg>
+  </button>
+  <audio
+    id="bgMusic"
+      src="birthday.mp3"  loop
+        preload="auto">
+      </audio>
 
   <canvas id="confettiCanvas"></canvas>
   <div class="toast" id="toast"></div>
-
-  <!-- instructions -->
-  <div class="instructions-overlay" id="instructionsOverlay">
-    <div class="instructions-card">
-      <h3>How to read this</h3>
-      <div class="instructions-row"><span class="ico">👆</span> Tap the seal to open the diary.</div>
-      <div class="instructions-row"><span class="ico">↔️</span> Swipe left / right, or use the ‹ › arrows, to turn pages.</div>
-      <div class="instructions-row"><span class="ico">♪</span> Tap the music note for a little background song.</div>
-      <button id="dismissInstructions">Got it</button>
-    </div>
-  </div>
-</div>
 
 <script>
 (function(){
